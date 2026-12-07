@@ -1,0 +1,46 @@
+{
+  "name": "mockforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first API mocking and testing studio",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"tsx watch src/server/main.ts\" \"vite\"",
+    "build": "npm run build:server && npm run build:web",
+    "build:web": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "start": "node --disable-warning=ExperimentalWarning dist-server/server/main.js",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@monaco-editor/react": "^4.7.0",
+    "fastify": "^5.6.1",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "yaml": "^2.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/node": "^22.17.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^5.0.0",
+    "concurrently": "^9.2.0",
+    "tailwindcss": "^4.1.11",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2",
+    "vite": "^7.0.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
+  }
+}
