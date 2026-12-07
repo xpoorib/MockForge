@@ -1,0 +1,436 @@
+{
+  "format": "mockforge-project",
+  "version": 1,
+  "exportedAt": "2026-12-01T09:00:00.000Z",
+  "project": {
+    "id": "prj_074",
+    "name": "E-commerce Catalog",
+    "description": "Products, orders and system endpoints with generated data, latency, validation and server errors.",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "seed": null,
+    "folders": [
+      {
+        "id": "fld_050",
+        "name": "Catalog"
+      },
+      {
+        "id": "fld_051",
+        "name": "Orders"
+      },
+      {
+        "id": "fld_052",
+        "name": "System"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "ep_057",
+        "folderId": "fld_050",
+        "name": "List products",
+        "method": "GET",
+        "path": "/products",
+        "description": "Random but realistic product catalog. Set `category` to filter.",
+        "requestHeaders": [],
+        "queryParams": [
+          {
+            "id": "prm_053",
+            "name": "page",
+            "type": "integer",
+            "required": false,
+            "example": "1",
+            "description": ""
+          },
+          {
+            "id": "prm_054",
+            "name": "category",
+            "type": "string",
+            "required": false,
+            "example": "",
+            "description": ""
+          }
+        ],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_055",
+            "name": "200 Products",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"items\": [\n    {\n      \"$repeat\": 6,\n      \"$item\": \"{{product}}\"\n    }\n  ],\n  \"page\": \"{{query.page}}\"\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_056",
+            "name": "200 Empty",
+            "kind": "custom",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"items\": [], \"page\": 1}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {
+                "category": "none"
+              },
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_055",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_061",
+        "folderId": "fld_050",
+        "name": "Get product",
+        "method": "GET",
+        "path": "/products/:sku",
+        "description": "Product detail. Unknown SKUs return 404.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_058",
+            "name": "sku",
+            "type": "string",
+            "required": true,
+            "example": "SKU-12345",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_059",
+            "name": "200 Product",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"sku\": \"{{param.sku}}\", \"name\": \"{{word}} keyboard\", \"price\": {{float:9:199:2}}, \"currency\": \"USD\", \"inStock\": {{boolean}}}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_060",
+            "name": "404 Not found",
+            "kind": "notFound",
+            "statusCode": 404,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"NotFound\", \"sku\": \"{{param.sku}}\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {
+                "x-simulate": "not-found"
+              },
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_059",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 300,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_064",
+        "folderId": "fld_051",
+        "name": "Create order",
+        "method": "POST",
+        "path": "/orders",
+        "description": "Places an order. Invalid bodies get a 422 validation scenario.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "{\n  \"customerEmail\": \"buyer@example.com\",\n  \"items\": [\n    {\n      \"sku\": \"SKU-12345\",\n      \"quantity\": 2\n    }\n  ]\n}",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"items\",\n    \"customerEmail\"\n  ],\n  \"properties\": {\n    \"customerEmail\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"sku\",\n          \"quantity\"\n        ],\n        \"properties\": {\n          \"sku\": {\n            \"type\": \"string\"\n          },\n          \"quantity\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 99\n          }\n        }\n      }\n    }\n  }\n}"
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_062",
+            "name": "201 Created",
+            "kind": "success",
+            "statusCode": 201,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"orderId\": \"{{uuid}}\",\n  \"status\": \"pending\",\n  \"total\": \"{{float:20:400:2}}\",\n  \"createdAt\": \"{{now}}\"\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_063",
+            "name": "422 Invalid",
+            "kind": "validation",
+            "statusCode": 422,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"ValidationError\", \"message\": \"Check items and customerEmail\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_062",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 800,
+          "jitterMs": 400,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_068",
+        "folderId": "fld_051",
+        "name": "Get order",
+        "method": "GET",
+        "path": "/orders/:orderId",
+        "description": "Fetch an order. Simulated server error on demand via header.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_065",
+            "name": "orderId",
+            "type": "uuid",
+            "required": true,
+            "example": "3f1c6a52-8d1e-4b7a-9c2d-0a1b2c3d4e5f",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_066",
+            "name": "200 Order",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"orderId\": \"{{param.orderId}}\", \"status\": \"shipped\", \"items\": [{\"sku\": \"SKU-12345\", \"quantity\": 2}]}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_067",
+            "name": "500 Internal error",
+            "kind": "serverError",
+            "statusCode": 500,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"InternalServerError\", \"requestId\": \"{{uuid}}\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {
+                "x-simulate": "error"
+              },
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_066",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_070",
+        "folderId": "fld_052",
+        "name": "Health check",
+        "method": "GET",
+        "path": "/health",
+        "description": "Liveness probe.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_069",
+            "name": "200 OK",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"status\": \"ok\", \"time\": \"{{now}}\"}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_069",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_072",
+        "folderId": "fld_052",
+        "name": "Slow report",
+        "method": "GET",
+        "path": "/reports/slow",
+        "description": "Takes ~2.5 s. Use it to test client timeouts.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_071",
+            "name": "200 Report",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"generatedAt\": \"{{now}}\", \"rows\": {{number:10:90}}}",
+            "delayMs": 2500,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_071",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      }
+    ],
+    "auth": {
+      "enabled": false,
+      "scheme": "apiKey",
+      "headerName": "X-API-Key",
+      "apiKeyLocation": "header",
+      "validCredentials": [],
+      "invalidCredentials": []
+    },
+    "templates": [
+      {
+        "id": "tpl_073",
+        "name": "Product",
+        "content": "{\n  \"$repeat\": 1,\n  \"$item\": {\n    \"sku\": \"{{param.sku}}\"\n  }\n}"
+      }
+    ],
+    "collections": []
+  }
+}

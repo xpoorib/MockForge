@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #070a12;
+  --color-ink-900: #0b1020;
+  --color-ink-850: #0f1628;
+  --color-ink-800: #141d33;
+  --color-ink-700: #1e2a47;
+  --color-ink-600: #2a3a5e;
+  --color-ink-500: #4b5b7e;
+  --color-ink-400: #7384a6;
+  --color-ink-300: #a3b1cc;
+  --color-ink-200: #cdd6e6;
+  --color-ink-100: #e6ecf7;
+  --color-accent: #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-violet: #a78bfa;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+select, input, textarea { color-scheme: dark; }
+
+.scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: var(--color-ink-700); border-radius: 8px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+
+/* Component classes are written as plain CSS (Tailwind v4 cannot @apply other custom classes). */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  border-radius: 0.375rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem;
+  font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s;
+  border: 1px solid transparent;
+}
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn-primary, .btn-secondary, .btn-ghost, .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.375rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s; border: 1px solid transparent; }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-ghost:disabled, .btn-danger:disabled { opacity: 0.5; pointer-events: none; }
+.btn-primary { background: var(--color-accent-strong); color: #fff; }
+.btn-primary:hover { background: #38bdf8; }
+.btn-secondary { background: var(--color-ink-700); color: var(--color-ink-100); border-color: var(--color-ink-600); }
+.btn-secondary:hover { background: var(--color-ink-600); }
+.btn-ghost { background: transparent; color: var(--color-ink-300); }
+.btn-ghost:hover { background: var(--color-ink-800); color: var(--color-ink-100); }
+.btn-danger { background: #e11d48; color: #fff; }
+.btn-danger:hover { background: #f43f5e; }
+.input, .select {
+  width: 100%; border-radius: 0.375rem; border: 1px solid var(--color-ink-700); background: var(--color-ink-900);
+  padding: 0.375rem 0.625rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--color-ink-100);
+}
+.select { padding-right: 1.75rem; }
+.input::placeholder { color: var(--color-ink-500); }
+.input:focus, .select:focus { border-color: var(--color-accent); outline: none; box-shadow: 0 0 0 1px var(--color-accent); }
+.label { margin-bottom: 0.25rem; display: block; font-size: 0.75rem; line-height: 1rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-ink-400); }
+.panel { border-radius: 0.5rem; border: 1px solid var(--color-ink-700); background: var(--color-ink-900); }
+.kbd { border-radius: 0.25rem; border: 1px solid var(--color-ink-600); background: var(--color-ink-800); padding: 0.125rem 0.375rem; font-family: var(--font-mono); font-size: 10px; color: var(--color-ink-300); }
+.tab { padding: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--color-ink-400); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--color-ink-200); }
+.tab-active { color: var(--color-ink-100); border-bottom-color: var(--color-accent); }

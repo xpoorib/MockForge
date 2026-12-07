@@ -1,0 +1,779 @@
+{
+  "format": "mockforge-project",
+  "version": 1,
+  "exportedAt": "2026-12-01T09:00:00.000Z",
+  "project": {
+    "id": "prj_049",
+    "name": "Users & Auth API",
+    "description": "Users, login and bearer-protected profile endpoints. Includes validation, rate limiting and an unreliable endpoint.",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "seed": 2026,
+    "folders": [
+      {
+        "id": "fld_001",
+        "name": "Users"
+      },
+      {
+        "id": "fld_002",
+        "name": "Auth"
+      },
+      {
+        "id": "fld_003",
+        "name": "Search & Limits"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "ep_009",
+        "folderId": "fld_001",
+        "name": "List users",
+        "method": "GET",
+        "path": "/users",
+        "description": "Paginated list of users. Use `page` and `limit` query parameters.",
+        "requestHeaders": [],
+        "queryParams": [
+          {
+            "id": "prm_006",
+            "name": "page",
+            "type": "integer",
+            "required": false,
+            "example": "1",
+            "description": ""
+          },
+          {
+            "id": "prm_007",
+            "name": "limit",
+            "type": "integer",
+            "required": false,
+            "example": "10",
+            "description": ""
+          },
+          {
+            "id": "prm_008",
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "example": "",
+            "description": ""
+          }
+        ],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_004",
+            "name": "200 Paginated list",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"data\": [\n    {\n      \"$repeat\": 5,\n      \"$item\": {\n        \"id\": \"{{uuid}}\",\n        \"name\": \"{{name}}\",\n        \"email\": \"{{email}}\",\n        \"role\": \"member\",\n        \"page\": \"{{query.page}}\",\n        \"index\": \"{{index}}\"\n      }\n    }\n  ],\n  \"page\": \"{{query.page}}\",\n  \"limit\": \"{{query.limit}}\",\n  \"total\": 42\n}",
+            "delayMs": 0,
+            "weight": 80,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_005",
+            "name": "200 Empty list",
+            "kind": "custom",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"data\": [], \"total\": 0}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {
+                "status": "empty"
+              },
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_004",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_013",
+        "folderId": "fld_001",
+        "name": "Get user",
+        "method": "GET",
+        "path": "/users/:id",
+        "description": "Fetch one user by UUID.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_010",
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "example": "3f1c6a52-8d1e-4b7a-9c2d-0a1b2c3d4e5f",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"id\",\n    \"name\",\n    \"email\"\n  ],\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\"\n    },\n    \"name\": {\n      \"type\": \"string\"\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"role\": {\n      \"type\": \"string\"\n    },\n    \"createdAt\": {\n      \"type\": \"string\"\n    }\n  }\n}",
+        "scenarios": [
+          {
+            "id": "scn_011",
+            "name": "200 User",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"id\": \"{{uuid}}\",\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"role\": \"viewer\",\n  \"createdAt\": \"{{datetime}}\"\n}",
+            "delayMs": 0,
+            "weight": 90,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_012",
+            "name": "404 Not found",
+            "kind": "notFound",
+            "statusCode": 404,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"NotFound\", \"message\": \"User {{param.id}} does not exist\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {
+                "x-simulate": "not-found"
+              },
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_011",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_017",
+        "folderId": "fld_001",
+        "name": "Create user",
+        "method": "POST",
+        "path": "/users",
+        "description": "Creates a user. Body is validated against the request schema.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"role\": \"admin\"\n}",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"name\",\n    \"email\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"minLength\": 2,\n      \"maxLength\": 80\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"role\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"admin\",\n        \"editor\",\n        \"viewer\"\n      ]\n    }\n  }\n}"
+        },
+        "responseSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"id\",\n    \"name\",\n    \"email\"\n  ],\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\"\n    },\n    \"name\": {\n      \"type\": \"string\"\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"role\": {\n      \"type\": \"string\"\n    },\n    \"createdAt\": {\n      \"type\": \"string\"\n    }\n  }\n}",
+        "scenarios": [
+          {
+            "id": "scn_015",
+            "name": "201 Created",
+            "kind": "success",
+            "statusCode": 201,
+            "headers": [
+              {
+                "id": "kv_014",
+                "name": "Location",
+                "value": "/users/{{uuid}}",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "contentType": "application/json",
+            "body": "{\n  \"id\": \"{{uuid}}\",\n  \"name\": \"{{body.name}}\",\n  \"email\": \"{{body.email}}\",\n  \"role\": \"{{body.role}}\",\n  \"createdAt\": \"{{now}}\"\n}",
+            "delayMs": 0,
+            "weight": 90,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_016",
+            "name": "422 Validation failed",
+            "kind": "validation",
+            "statusCode": 422,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"ValidationError\", \"message\": \"name and email are required\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_015",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_020",
+        "folderId": "fld_001",
+        "name": "Update user",
+        "method": "PUT",
+        "path": "/users/:id",
+        "description": "Replace a user.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_018",
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "example": "3f1c6a52-8d1e-4b7a-9c2d-0a1b2c3d4e5f",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "{\n  \"name\": \"Grace Hopper\",\n  \"email\": \"grace@example.com\"\n}",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"name\",\n    \"email\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"minLength\": 2,\n      \"maxLength\": 80\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"role\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"admin\",\n        \"editor\",\n        \"viewer\"\n      ]\n    }\n  }\n}"
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_019",
+            "name": "200 Updated",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"id\": \"{{param.id}}\",\n  \"name\": \"{{body.name}}\",\n  \"email\": \"{{body.email}}\",\n  \"updatedAt\": \"{{now}}\"\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_019",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_023",
+        "folderId": "fld_001",
+        "name": "Patch user",
+        "method": "PATCH",
+        "path": "/users/:id",
+        "description": "Partially update a user.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_021",
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "example": "3f1c6a52-8d1e-4b7a-9c2d-0a1b2c3d4e5f",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "{\n  \"role\": \"editor\"\n}",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_022",
+            "name": "200 Patched",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"id\": \"{{param.id}}\",\n  \"role\": \"{{body.role}}\",\n  \"updatedAt\": \"{{now}}\"\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_022",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_027",
+        "folderId": "fld_001",
+        "name": "Delete user",
+        "method": "DELETE",
+        "path": "/users/:id",
+        "description": "Deletes a user. Returns 204 with no body.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [
+          {
+            "id": "prm_024",
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "example": "3f1c6a52-8d1e-4b7a-9c2d-0a1b2c3d4e5f",
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_025",
+            "name": "204 No Content",
+            "kind": "success",
+            "statusCode": 204,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_026",
+            "name": "403 Forbidden",
+            "kind": "unauthorized",
+            "statusCode": 403,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"Forbidden\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": false,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_025",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_031",
+        "folderId": "fld_002",
+        "name": "Current user",
+        "method": "GET",
+        "path": "/me",
+        "description": "Returns the authenticated user. Requires a valid bearer token.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_028",
+            "name": "200 Me",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"id\": \"{{uuid}}\",\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"scopes\": [\n    \"users:read\",\n    \"users:write\"\n  ]\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          },
+          {
+            "id": "scn_030",
+            "name": "401 Unauthorized",
+            "kind": "unauthorized",
+            "statusCode": 401,
+            "headers": [
+              {
+                "id": "kv_029",
+                "name": "WWW-Authenticate",
+                "value": "Bearer realm=\"MockForge\"",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "contentType": "application/json",
+            "body": "{\"error\": \"Unauthorized\", \"message\": \"A valid bearer token is required\"}",
+            "delayMs": 0,
+            "weight": 0,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_028",
+        "selectionMode": "deterministic",
+        "authRequired": true,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_034",
+        "folderId": "fld_002",
+        "name": "Log in",
+        "method": "POST",
+        "path": "/auth/login",
+        "description": "Exchange credentials for a token. Wrong password returns 401.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"correct-horse\"\n}",
+          "schema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"email\",\n    \"password\"\n  ],\n  \"properties\": {\n    \"email\": {\n      \"type\": \"string\",\n      \"format\": \"email\"\n    },\n    \"password\": {\n      \"type\": \"string\",\n      \"minLength\": 6\n    }\n  }\n}"
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_032",
+            "name": "200 Token issued",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"accessToken\": \"demo-token-123\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 3600\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {
+                "password": "correct-horse"
+              }
+            }
+          },
+          {
+            "id": "scn_033",
+            "name": "401 Bad password",
+            "kind": "unauthorized",
+            "statusCode": 401,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"error\": \"InvalidCredentials\"}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_032",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      },
+      {
+        "id": "ep_037",
+        "folderId": "fld_003",
+        "name": "Search users (rate limited)",
+        "method": "GET",
+        "path": "/search",
+        "description": "Limited to 5 requests per 10 seconds. Beyond that, returns 429 with Retry-After.",
+        "requestHeaders": [],
+        "queryParams": [
+          {
+            "id": "prm_035",
+            "name": "q",
+            "type": "string",
+            "required": true,
+            "example": "ada",
+            "description": ""
+          }
+        ],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_036",
+            "name": "200 Results",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\n  \"query\": \"{{query.q}}\",\n  \"results\": [\n    {\n      \"$repeat\": 3,\n      \"$item\": {\n        \"id\": \"{{uuid}}\",\n        \"name\": \"{{name}}\"\n      }\n    }\n  ]\n}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_036",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "failureRate": 0,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": {
+            "limit": 5,
+            "windowMs": 10000
+          }
+        }
+      },
+      {
+        "id": "ep_039",
+        "folderId": "fld_003",
+        "name": "Unreliable endpoint",
+        "method": "GET",
+        "path": "/unstable",
+        "description": "Drops 30% of connections to test client retry logic.",
+        "requestHeaders": [],
+        "queryParams": [],
+        "pathParams": [],
+        "requestBody": {
+          "contentType": "application/json",
+          "example": "",
+          "schema": ""
+        },
+        "responseSchema": "",
+        "scenarios": [
+          {
+            "id": "scn_038",
+            "name": "200 OK",
+            "kind": "success",
+            "statusCode": 200,
+            "headers": [],
+            "contentType": "application/json",
+            "body": "{\"ok\": true, \"at\": \"{{now}}\"}",
+            "delayMs": 0,
+            "weight": 1,
+            "enabled": true,
+            "match": {
+              "query": {},
+              "headers": {},
+              "body": {}
+            }
+          }
+        ],
+        "activeScenarioId": "scn_038",
+        "selectionMode": "deterministic",
+        "authRequired": false,
+        "network": {
+          "delayMs": 150,
+          "jitterMs": 300,
+          "failureRate": 0.3,
+          "failureMode": "reset",
+          "timeoutMs": 5000,
+          "rateLimit": null
+        }
+      }
+    ],
+    "auth": {
+      "enabled": true,
+      "scheme": "bearer",
+      "headerName": "X-API-Key",
+      "apiKeyLocation": "header",
+      "validCredentials": [
+        "demo-token-123"
+      ],
+      "invalidCredentials": [
+        "expired-token-000"
+      ]
+    },
+    "templates": [
+      {
+        "id": "tpl_040",
+        "name": "User record",
+        "content": "{\n  \"id\": \"{{uuid}}\",\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"address\": \"{{address}}\"\n}"
+      },
+      {
+        "id": "tpl_041",
+        "name": "Paginated list",
+        "content": "{\n  \"data\": [\n    {\n      \"$repeat\": 10,\n      \"$item\": {\n        \"id\": \"{{uuid}}\",\n        \"name\": \"{{name}}\"\n      }\n    }\n  ],\n  \"total\": \"{{number:10:500}}\"\n}"
+      },
+      {
+        "id": "tpl_042",
+        "name": "Error object",
+        "content": "{\n  \"error\": \"BadRequest\",\n  \"message\": \"Describe the problem\",\n  \"timestamp\": \"{{now}}\"\n}"
+      }
+    ],
+    "collections": [
+      {
+        "id": "col_043",
+        "name": "Smoke tests",
+        "items": [
+          {
+            "id": "tst_044",
+            "name": "List users returns 200",
+            "method": "GET",
+            "url": "{{base}}/users?page=1&limit=3",
+            "headers": [],
+            "body": "",
+            "expectedStatus": 200,
+            "expectedBody": ""
+          },
+          {
+            "id": "tst_045",
+            "name": "Login issues token",
+            "method": "POST",
+            "url": "{{base}}/auth/login",
+            "headers": [
+              {
+                "id": "kv_046",
+                "name": "Content-Type",
+                "value": "application/json",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "body": "{\"email\": \"ada@example.com\", \"password\": \"correct-horse\"}",
+            "expectedStatus": 200,
+            "expectedBody": "{\n  \"accessToken\": \"demo-token-123\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 3600\n}"
+          },
+          {
+            "id": "tst_047",
+            "name": "Me with valid token",
+            "method": "GET",
+            "url": "http://localhost:4010/me",
+            "headers": [
+              {
+                "id": "kv_048",
+                "name": "Authorization",
+                "value": "Bearer demo-token-123",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "body": "",
+            "expectedStatus": 200,
+            "expectedBody": "{\"scopes\": \"<any>\"}"
+          }
+        ]
+      }
+    ]
+  }
+}
